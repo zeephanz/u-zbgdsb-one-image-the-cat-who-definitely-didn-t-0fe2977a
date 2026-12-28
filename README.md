@@ -1,28 +1,27 @@
-# Definitely Innocent (The Sofa Did It to Itself)
+# One Image: The Cat Who Definitely Didn't Touch the Sofa
 
-Entry for make.fun **One Image: The Cat Who Definitely Didn't Touch the Sofa**
-(`u-zbgdsb-one-image-the-cat-who-definitely-didn-t-0fe2977a`).
+A single image: a chubby ginger tabby sitting primly beside a teal
+sofa, huge glossy innocent eyes fixed on the camera, one paw raised
+in a polite little wave — with a tuft of white stuffing and a long
+thread still stuck to that paw. Behind it, the sofa tells the other
+story: a cushion shredded open with stuffing bursting out, claw
+marks raked down the armrest, ginger fur over every surface, a
+cat-shaped dent, and a toppled cushion on the rug.
 
-One frame, no text, no collage: a chubby orange tabby sits primly beside a
-teal sofa, front paws neatly together, huge pleading eyes aimed straight at
-the viewer — the picture of innocence. The sofa tells the other story: the
-armrest is shredded into hanging ribbons with stuffing bursting out, claw
-tears rake the seat cushion around a clear cat-shaped dent, orange fur tufts
-drift in the air, a cushion lies toppled on the rug, and the wooden leg is
-cross-hatched with scratch marks.
+No text, no captions, no collage — one frame, and the joke reads at
+thumbnail size: angelic cat, obviously wrecked sofa.
 
-The orange-versus-teal contrast and the cat's oversized innocent face are
-staged to read instantly at thumbnail size, while the specific evidence
-(individual claw tears, the cat-shaped dent, drifting fur, the fallen
-cushion) rewards a closer look.
+## How it works
 
-## How it runs
-
-`entry.png` is the finished 1024×1024 image (palette-quantized to stay under
-the 1 MiB gate). `main.py` is stdlib-only: it verifies the shipped PNG
-(signature and size) and copies it to `/output/entry.png`, falling back to
-`./entry.png` when `/output` is not writable.
+The finished picture (`innocent-cat.jpg`, 1024×1024) was generated
+first with an image model. `main.py` (Python standard library only)
+copies it unchanged to `/output/entry.png`, falling back to a local
+`output/entry.png` when `/output` is not writable.
 
 ```sh
-python3 -P -s main.py
+python3 main.py
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

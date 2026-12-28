@@ -1,50 +1,50 @@
 #!/usr/bin/env python3
-"""The Cat Who Definitely Didn't Touch the Sofa.
+"""One Image: The Cat Who Definitely Didn't Touch the Sofa.
 
-Copies the finished entry image (entry.png, shipped in this repo)
-to /output/entry.png for the judge.
+Writes the single entry image to /output/entry.png. The picture was
+generated first (a chubby ginger tabby sitting primly beside a teal
+sofa it plainly wrecked: shredded cushion, stuffing bursting out,
+claw marks down the armrest, a toppled cushion, ginger fur
+everywhere, and a tuft of stuffing still stuck to its politely
+raised paw, huge innocent eyes fixed on the camera); this program
+only validates the kit gate and copies the finished bytes out.
 """
 
-import os
 import shutil
-import sys
+from pathlib import Path
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-MAX_BYTES = 1_048_576  # gate limit: at most 1 MiB
-
-
-def check_image(path: str) -> None:
-    """Fail loudly rather than ship an image the gate would refuse."""
-    size = os.path.getsize(path)
-    if size == 0 or size > MAX_BYTES:
-        raise SystemExit(f"entry.png is {size} bytes, gate allows 1..{MAX_BYTES}")
-    with open(path, "rb") as handle:
-        if handle.read(len(PNG_SIGNATURE)) != PNG_SIGNATURE:
-            raise SystemExit("entry.png is not a PNG")
+HERE = Path(__file__).resolve().parent
+IMAGE = HERE / "innocent-cat.jpg"
+OUTPUT = Path("/output/entry.png")
+MAX_BYTES = 1_048_576  # kit gate: at most 1 MiB, at most 1024x1024
 
 
-def copy_to(source: str, destination: str) -> None:
-    directory = os.path.dirname(destination)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    if os.path.abspath(source) == os.path.abspath(destination):
-        return  # fallback landed on the source itself; nothing to do
-    tmp = destination + ".tmp"
-    shutil.copyfile(source, tmp)
-    os.replace(tmp, destination)
+def validate_image() -> None:
+    if not IMAGE.is_file() or IMAGE.stat().st_size == 0:
+        raise SystemExit(f"entry image missing or empty: {IMAGE}")
+    if IMAGE.stat().st_size > MAX_BYTES:
+        raise SystemExit("entry image exceeds the 1 MiB kit gate")
+    with IMAGE.open("rb") as handle:
+        magic = handle.read(3)
+    if magic[:2] != b"\xff\xd8" and magic != b"\x89PN":
+        raise SystemExit("entry image is neither JPEG nor PNG")
+
+
+def write_entry(target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(IMAGE, target)
 
 
 def main() -> None:
-    here = os.path.dirname(os.path.abspath(__file__))
-    source = os.path.join(here, "entry.png")
-    if not os.path.isfile(source):
-        raise SystemExit(f"missing shipped image: {source}")
-    check_image(source)
+    validate_image()
     try:
-        copy_to(source, "/output/entry.png")
-    except OSError as error:  # /output unavailable (local run): fall back
-        print(f"/output not writable ({error}); using ./entry.png", file=sys.stderr)
-        copy_to(source, os.path.join(os.getcwd(), "entry.png"))
+        write_entry(OUTPUT)
+        if OUTPUT.stat().st_size != IMAGE.stat().st_size:
+            raise SystemExit("written entry size differs from the image")
+    except OSError:
+        # Local runs may not be able to create /output; fall back to a
+        # repo-local output/ directory so the entry can still be tested.
+        write_entry(HERE / "output" / "entry.png")
 
 
 if __name__ == "__main__":
